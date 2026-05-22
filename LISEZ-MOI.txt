@@ -1,21 +1,34 @@
 TABLEAU PÉRIODIQUE DE THOMAS — mode d'emploi
 =============================================
 
-CONTENU
-- index.html         : la page du tableau périodique
-- audio/             : les 118 voix (un MP3 par élément), voix française
+C'est maintenant un projet Vite + Tailwind (refonte « pixel », police VT323).
 
-COMMENT L'UTILISER
-1. Garde le dossier "audio" À CÔTÉ du fichier index.html (ne les sépare pas).
-2. Double-clique sur index.html : ça s'ouvre dans ton navigateur.
-3. Clique sur un élément -> la voix lit le nom et l'explication,
-   et les mots s'allument un par un pendant la lecture.
+STRUCTURE
+- index.html          : page d'entrée
+- src/main.js         : toute la logique (grille, recherche, audio, animations)
+- src/data.js         : les 118 éléments et leurs descriptions
+- src/style.css       : styles Tailwind v4 + thème « rétro tamisé »
+- public/audio/       : les 118 voix françaises (un MP3 par élément)
+- package.json        : dépendances et commandes
 
-SUR TÉLÉPHONE / TABLETTE
-- Le plus simple : mets le dossier dans un service comme Google Drive,
-  ou héberge-le (Pascal : un simple déploiement Vercel statique fonctionne).
-- L'audio des MP3 joue partout, sans dépendre des voix installées sur l'appareil.
+TRAVAILLER SUR LE PROJET (sur l'ordinateur)
+1. Une seule fois : ouvre un terminal dans ce dossier et lance
+      npm install
+2. Pour voir le site en direct pendant que tu le modifies :
+      npm run dev
+   puis ouvre l'adresse affichée (http://localhost:5173).
+3. Pour fabriquer la version finale :
+      npm run build
+   Le site prêt à l'emploi se retrouve dans le dossier « dist/ ».
 
-NOTE
-- Si jamais un MP3 manquait, la page bascule automatiquement sur la voix
-  intégrée du navigateur (qui, elle, dépend de l'appareil).
+METTRE EN LIGNE (Vercel)
+- Vercel reconnaît automatiquement un projet Vite : il lance « npm run
+  build » et publie le dossier « dist/ ». Rien à configurer.
+- Le dossier public/audio est copié tel quel : les voix marchent partout.
+
+NOTES
+- Si un MP3 manquait, la page bascule sur la voix intégrée du navigateur.
+- Les animations (intro, flottement, particules) et les sons rétro
+  chiptune sont inclus dans le projet — aucune connexion requise une fois
+  le site construit. Seule la police VT323 est chargée depuis Google Fonts.
+- node_modules/ et dist/ sont ignorés par Git (voir .gitignore).

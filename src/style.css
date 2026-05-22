@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+/* ============================================================
+   THÈME — palette « rétro tamisé » + police VT323
+   ============================================================ */
+@theme {
+  --font-pixel: "VT323", ui-monospace, monospace;
+
+  --color-bg:     #1a1726;
+  --color-panel:  #241f33;
+  --color-panel2: #322a47;
+  --color-ink:    #f0ecff;
+  --color-soft:   #a39bbf;
+  --color-line:   #473c5e;
+  --color-gold:   #e0b54a;
+  --color-blue:   #6fa8c4;
+  --color-leaf:   #7fb98a;
+  --color-dark:   #100c1a;
+}
+
+:root{
+  --px: 4px;
+  --darktext: #211a30;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; }
+body{
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--color-ink);
+  background:
+    radial-gradient(1100px 620px at 80% -12%, #2e2440 0%, transparent 62%),
+    radial-gradient(900px 520px at 0% 104%, #281b33 0%, transparent 58%),
+    var(--color-bg);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+#stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+#fx{ position:fixed; inset:0; z-index:9999; pointer-events:none; }
+main{ z-index:1; }
+
+::selection{ background: var(--color-gold); color: var(--darktext); }
+
+/* ============================================================
+   EN-TÊTE
+   ============================================================ */
+.kicker{
+  font-size: 1.05rem; letter-spacing:.32em; color: var(--color-blue);
+  text-shadow: 2px 2px 0 var(--color-dark);
+}
+.title{
+  font-size: clamp(2.8rem, 8vw, 5.4rem);
+  line-height: .9; color: var(--color-gold); margin:.1em 0 .12em;
+  text-shadow: 4px 4px 0 var(--color-dark);
+}
+.sub{ color: var(--color-soft); font-size: 1.18rem; }
+
+/* ============================================================
+   FENÊTRES RÉTRO
+   ============================================================ */
+.win{
+  background: var(--color-panel);
+  border: 3px solid var(--color-line);
+  box-shadow: 0 6px 0 var(--color-dark);
+}
+.win-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding: 7px 12px;
+  background: var(--color-panel2);
+  border-bottom: 3px solid var(--color-line);
+}
+.win-title{
+  font-size: 1.12rem; letter-spacing:.13em; text-transform:uppercase;
+  color: var(--color-soft);
+}
+.win-dots{ display:flex; gap:6px; }
+.win-dots i{ width:13px; height:13px; display:block; border:2px solid var(--color-dark); }
+.win-dots i:nth-child(1){ background: var(--color-leaf); }
+.win-dots i:nth-child(2){ background: var(--color-gold); }
+.win-dots i:nth-child(3){ background: var(--color-blue); }
+.win-body{ padding: 16px; }
+.win-x{
+  width:30px; height:26px; flex:0 0 auto; cursor:pointer;
+  background:#c97a72; color: var(--darktext); font-size:1.1rem; line-height:1;
+  border:2px solid var(--color-dark); box-shadow: 0 3px 0 var(--color-dark);
+  transition: transform .06s;
+}
+.win-x:active{ transform: translateY(3px); box-shadow:none; }
+
+/* ============================================================
+   CHAMP DE RECHERCHE
+   ============================================================ */
+.field{
+  display:flex; align-items:center; gap:10px; min-width:230px;
+  background: var(--color-bg);
+  border: 2px solid var(--color-line);
+  box-shadow: inset 0 3px 0 rgba(0,0,0,.32);
+  padding: 9px 14px;
+}
+.field-ico{ font-size: 1.1rem; opacity:.85; }
+.field input{
+  flex:1; min-width:0; background:none; border:none; outline:none;
+  font-family: var(--font-pixel); font-size: 1.18rem; color: var(--color-ink);
+}
+.field input::placeholder{ color: var(--color-soft); }
+
+/* ============================================================
+   BOUTONS PIXEL
+   ============================================================ */
+.pbtn,.tbtn,.navbtn{
+  font-family: var(--font-pixel); cursor:pointer; color: var(--darktext);
+  border: 2px solid var(--color-dark);
+  box-shadow: 0 4px 0 var(--color-dark);
+  transition: transform .06s, background .12s, color .12s;
+}
+.pbtn:active,.tbtn:active,.navbtn:active{ transform: translateY(var(--px)); box-shadow:none; }
+.pbtn{ background: var(--color-panel2); color: var(--color-ink); font-size:1.12rem; padding:10px 16px; }
+.pbtn-go{ background: var(--color-leaf); color: var(--darktext); }
+.pbtn-go.playing{ background: var(--color-gold); }
+.pbtn-stop{ background:#c97a72; color: var(--darktext); flex:0 0 56px; }
+
+.tbtn{
+  background: var(--color-bg); color: var(--color-soft);
+  font-size:1.04rem; letter-spacing:.04em; padding:9px 13px;
+}
+.tbtn.is-on{ background: var(--color-leaf); color: var(--darktext); }
+
+.navbtn{
+  background: var(--color-panel2); color: var(--color-soft);
+  border-color: var(--color-line); box-shadow: 0 3px 0 var(--color-dark);
+  font-size:1.05rem; padding:8px 16px;
+}
+.navbtn:hover{ color: var(--color-ink); }
+.navbtn:active{ transform: translateY(3px); box-shadow:none; }
+
+/* ============================================================
+   PASTILLES DE FAMILLE (légende + filtre)
+   ============================================================ */
+.chip{
+  display:flex; align-items:center; gap:8px; cursor:pointer;
+  font-family: var(--font-pixel); font-size:1.02rem; color: var(--color-ink);
+  background: var(--color-bg); border: 2px solid var(--color-line);
+  box-shadow: 0 3px 0 var(--color-dark);
+  padding: 6px 11px; opacity:.62; transition: transform .06s, opacity .14s, background .14s;
+}
+.chip:hover{ opacity:1; }
+.chip.is-on{ opacity:1; background: var(--color-panel2); }
+.chip:active{ transform: translateY(3px); box-shadow:none; }
+.chip i{ width:14px; height:14px; display:block; border:2px solid var(--color-dark); }
+
+.count{ font-size:1.05rem; color: var(--color-soft); letter-spacing:.04em; }
+
+/* ============================================================
+   LE TABLEAU
+   ============================================================ */
+.scroller{ overflow-x:auto; padding: 4px 2px 12px; -webkit-overflow-scrolling:touch; }
+.ptable{
+  display:grid; grid-template-columns: repeat(18, minmax(43px, 1fr));
+  gap:5px; min-width: 860px;
+}
+.gap{ grid-column: span 1; }
+.fblock{ height:14px; grid-column: span 18; }
+.frow-label{
+  grid-column: span 2; display:flex; align-items:center; justify-content:flex-end;
+  padding-right:8px; color: var(--color-soft); font-size:.92rem; letter-spacing:.06em;
+}
+
+.el{
+  position:relative; aspect-ratio:1; border:none; padding:0; cursor:pointer;
+  background: var(--c, #888); color: var(--darktext); overflow:visible;
+  box-shadow:
+    0 var(--px) 0 var(--color-dark),
+    inset 0 3px 0 rgba(255,255,255,.30),
+    inset 0 -4px 0 rgba(0,0,0,.26);
+  transition: transform .12s, box-shadow .12s, opacity .2s, filter .2s;
+}
+.el-inner{
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:2px;
+}
+.el:hover,.el:focus-visible{
+  transform: translateY(-6px); z-index:6; outline:none;
+  box-shadow:
+    0 10px 0 var(--color-dark),
+    0 0 0 3px rgba(255,255,255,.62),
+    inset 0 3px 0 rgba(255,255,255,.30),
+    inset 0 -4px 0 rgba(0,0,0,.26);
+}
+.el:active{ transform: translateY(-1px); }
+.el .num{ position:absolute; top:1px; left:5px; font-size:.82rem; line-height:1; opacity:.78; }
+.el .em{ display:block; image-rendering:pixelated; }
+.el .em-fb{ font-size:1.15rem; line-height:1; }
+.el .sym{ font-size:1.3rem; line-height:.78; }
+.el .sym.ph{ font-size:.92rem; line-height:1; }
+.el.dim{ opacity:.12; filter:grayscale(.65); }
+.el.match{
+  box-shadow:
+    0 var(--px) 0 var(--color-dark), 0 0 0 3px #fff,
+    inset 0 3px 0 rgba(255,255,255,.30), inset 0 -4px 0 rgba(0,0,0,.26);
+}
+
+/* Flottement au repos */
+@keyframes floaty{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+.floaty .el-inner{ animation: floaty var(--fdur,4s) ease-in-out infinite; animation-delay: var(--fdelay,0s); }
+
+/* ============================================================
+   FICHE D'UN ÉLÉMENT
+   ============================================================ */
+.overlay{
+  position:fixed; inset:0; z-index:1000; display:none;
+  align-items:center; justify-content:center; padding:18px;
+  background: rgba(12,9,20,.9);
+}
+.overlay.show{ display:flex; animation: fade .16s; }
+@keyframes fade{ from{opacity:0;} to{opacity:1;} }
+.sheet{ width:100%; max-width:466px; }
+.sheet .win-body{ padding:22px; }
+
+.d-tile{
+  width:90px; height:90px; flex:0 0 auto; display:flex;
+  flex-direction:column; align-items:center; justify-content:center;
+  color: var(--darktext);
+  box-shadow: 0 var(--px) 0 var(--color-dark),
+    inset 0 4px 0 rgba(255,255,255,.32), inset 0 -5px 0 rgba(0,0,0,.26);
+}
+.d-tile .em{ image-rendering:pixelated; }
+.d-tile .em-fb{ font-size:2.7rem; line-height:1; }
+.d-sym{ font-size:2rem; line-height:.8; margin-top:3px; }
+.d-name{ font-size:2.3rem; line-height:.92; color: var(--color-ink); }
+.d-meta{ color: var(--color-soft); font-size:1.04rem; margin-top:4px; }
+.d-cat{
+  display:inline-block; margin-top:8px; padding:3px 11px; font-size:1rem;
+  color: var(--darktext); border:2px solid var(--color-dark);
+}
+.d-desc{
+  font-size:1.32rem; line-height:1.4; color: var(--color-ink);
+  margin-top:16px;
+}
+.d-desc .read{ padding:0 2px; transition: background .12s; }
+.d-desc .read.on{ background: var(--color-gold); color: var(--darktext); }
+
+/* Modale en feuille du bas sur mobile */
+@media (max-width:640px){
+  .overlay{ align-items:flex-end; padding:0; }
+  .sheet{ max-width:none; border-width:3px 0 0 0; box-shadow:none; }
+}
+
+/* ============================================================
+   ACCESSIBILITÉ — mouvement réduit
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .floaty .el-inner{ animation:none; }
+  .el,.pbtn,.tbtn,.navbtn,.chip{ transition:none; }
+}
