@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1a1726" />
+  <meta name="theme-color" content="#f1ede1" />
   <title>Le tableau périodique de Thomas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <canvas id="stars"></canvas>
-
   <main class="relative mx-auto w-full max-w-[1240px] px-4 pb-24 pt-8">
 
     <header class="mb-7 text-center">
@@ -68,7 +66,7 @@
         <button id="d-close" class="win-x" type="button" aria-label="Fermer">&#10005;</button>
       </div>
       <div class="win-body">
-        <div class="flex items-center gap-4">
+        <div class="d-head">
           <div class="d-tile" id="d-tile">
             <div class="em" id="d-em"></div>
             <span class="d-sym" id="d-sym"></span>
@@ -79,7 +77,20 @@
             <span class="d-cat" id="d-cat"></span>
           </div>
         </div>
+
+        <div class="d-atom">
+          <canvas id="d-bohr" width="210" height="210"></canvas>
+        </div>
+
+        <div class="d-facts">
+          <div class="fact"><span>Masse atomique</span><b id="f-mass">—</b></div>
+          <div class="fact"><span>Point de fusion</span><b id="f-melt">—</b></div>
+          <div class="fact"><span>Ébullition</span><b id="f-boil">—</b></div>
+          <div class="fact fact-wide"><span>Découverte</span><b id="f-disc">—</b></div>
+        </div>
+
         <p class="d-desc" id="d-desc"></p>
+
         <div class="mt-5 flex gap-2.5">
           <button class="pbtn pbtn-go grow" id="b-listen" type="button">&#128266;&nbsp; Écouter</button>
           <button class="pbtn pbtn-stop" id="b-stop" type="button" aria-label="Arrêter">&#9209;</button>

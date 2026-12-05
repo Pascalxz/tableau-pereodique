@@ -6,8 +6,8 @@ C'est maintenant un projet Vite + Tailwind (refonte « pixel », police VT323).
 STRUCTURE
 - index.html          : page d'entrée
 - src/main.js         : toute la logique (grille, recherche, audio, animations)
-- src/data.js         : les 118 éléments et leurs descriptions
-- src/style.css       : styles Tailwind v4 + thème « rétro tamisé »
+- src/data.js         : les 118 éléments (descriptions + données réelles)
+- src/style.css       : styles Tailwind v4 + thème clair
 - public/audio/       : les 118 voix françaises (un MP3 par élément)
 - package.json        : dépendances et commandes
 

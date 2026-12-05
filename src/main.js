@@ -15,7 +15,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const DPR = Math.min(window.devicePixelRatio || 1, 2)
 
 /* ------------------------------------------------------------
-   1. SONS RÉTRO — chiptune via Web Audio (en plus des 118 voix)
+   1. SONS RÉTRO — chiptune via Web Audio
    ------------------------------------------------------------ */
 let actx = null, master = null, soundOn = true, lastHover = 0
 function audioInit () {
@@ -71,52 +71,7 @@ function sfxBlip () {
 })
 
 /* ------------------------------------------------------------
-   2. FOND PIXEL ART — champ d'étoiles scintillantes
-   ------------------------------------------------------------ */
-const starsCv = $('#stars')
-const sctx = starsCv.getContext('2d')
-let stars = []
-function fitStars () {
-  starsCv.width = Math.floor(innerWidth * DPR)
-  starsCv.height = Math.floor(innerHeight * DPR)
-  starsCv.style.width = innerWidth + 'px'
-  starsCv.style.height = innerHeight + 'px'
-  const count = Math.round((innerWidth * innerHeight) / 13000)
-  const pal = ['#ece6f5', '#b9a9cf', '#e0c98a', '#bf9bb4']
-  stars = []
-  for (let i = 0; i < count; i++) {
-    stars.push({
-      x: Math.random() * starsCv.width,
-      y: Math.random() * starsCv.height,
-      s: (Math.random() < 0.82 ? 1 : 2) * DPR,
-      c: pal[(Math.random() * pal.length) | 0],
-      ph: Math.random() * Math.PI * 2,
-      sp: 0.6 + Math.random() * 1.8
-    })
-  }
-}
-function drawStars (now) {
-  sctx.clearRect(0, 0, starsCv.width, starsCv.height)
-  for (const st of stars) {
-    const a = reduced ? 0.7 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(now * 0.001 * st.sp + st.ph))
-    sctx.globalAlpha = a
-    sctx.fillStyle = st.c
-    sctx.fillRect(st.x | 0, st.y | 0, st.s, st.s)
-  }
-  sctx.globalAlpha = 1
-}
-let starsRAF = null
-function starsLoop (now) { drawStars(now); starsRAF = requestAnimationFrame(starsLoop) }
-fitStars()
-if (reduced) drawStars(0)
-else starsRAF = requestAnimationFrame(starsLoop)
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (starsRAF) cancelAnimationFrame(starsRAF); starsRAF = null }
-  else if (!reduced && !starsRAF) starsRAF = requestAnimationFrame(starsLoop)
-})
-
-/* ------------------------------------------------------------
-   3. PARTICULES — explosion pixel au clic d'un élément
+   2. PARTICULES — explosion pixel au clic
    ------------------------------------------------------------ */
 const fxCv = $('#fx')
 const fctx = fxCv.getContext('2d')
@@ -140,7 +95,7 @@ function burst (x, y, color) {
       vy: Math.sin(a) * sp - 2.4,
       life: 1,
       size: 3 + (Math.random() * 4 | 0),
-      color: Math.random() < 0.4 ? '#ffffff' : color
+      color: Math.random() < 0.35 ? '#2c2741' : color
     })
   }
   if (!fxRAF) fxRAF = requestAnimationFrame(fxTick)
@@ -164,10 +119,10 @@ function burstFromEl (el, color) {
   const r = el.getBoundingClientRect()
   burst(r.left + r.width / 2, r.top + r.height / 2, color)
 }
-window.addEventListener('resize', () => { fitStars(); fitFx() })
+window.addEventListener('resize', fitFx)
 
 /* ------------------------------------------------------------
-   4. PIXELISATION DES ICÔNES — emoji en basse résolution
+   3. PIXELISATION DES ICÔNES — emoji en basse résolution
    ------------------------------------------------------------ */
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
 function pixelEmoji (ch, displayPx) {
@@ -195,6 +150,97 @@ function pixelEmoji (ch, displayPx) {
     s.textContent = ch
     return s
   }
+}
+
+/* ------------------------------------------------------------
+   4. SCHÉMA DE L'ATOME — modèle de Bohr animé
+   ------------------------------------------------------------ */
+// Couches électroniques calculées par remplissage d'Aufbau.
+const ORBITALS = [
+  [1, 2], [2, 2], [2, 6], [3, 2], [3, 6], [4, 2], [3, 10], [4, 6], [5, 2], [4, 10],
+  [5, 6], [6, 2], [4, 14], [5, 10], [6, 6], [7, 2], [5, 14], [6, 10], [7, 6]
+]
+function shellsFor (Z) {
+  const sh = []
+  let left = Z
+  for (const [n, cap] of ORBITALS) {
+    if (left <= 0) break
+    const e = Math.min(left, cap)
+    sh[n - 1] = (sh[n - 1] || 0) + e
+    left -= e
+  }
+  return sh.filter(x => x > 0)
+}
+
+const bohrCv = $('#d-bohr')
+const bctx = bohrCv.getContext('2d')
+const BOHR = 210
+bohrCv.width = Math.round(BOHR * DPR)
+bohrCv.height = Math.round(BOHR * DPR)
+let bohrEl = null, bohrRAF = null
+
+function drawBohr (now) {
+  const e = bohrEl
+  if (!e) return
+  const cx = BOHR / 2, cy = BOHR / 2
+  bctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+  bctx.clearRect(0, 0, BOHR, BOHR)
+  const shells = shellsFor(e.num)
+  const color = cats[e.cat][1]
+  const n = shells.length
+  const r0 = 22
+  const step = n > 1 ? Math.min(12, (94 - r0) / (n - 1)) : 0
+  // orbites
+  bctx.strokeStyle = 'rgba(44,39,65,.26)'
+  bctx.lineWidth = 1.5
+  for (let i = 0; i < n; i++) {
+    bctx.beginPath()
+    bctx.arc(cx, cy, r0 + i * step, 0, Math.PI * 2)
+    bctx.stroke()
+  }
+  // électrons
+  for (let i = 0; i < n; i++) {
+    const r = r0 + i * step
+    const cnt = shells[i]
+    const dir = i % 2 ? -1 : 1
+    const base = (reduced ? 0 : now * (0.0004 + i * 0.00016) * dir) + i * 0.6
+    for (let j = 0; j < cnt; j++) {
+      const a = base + j * (Math.PI * 2 / cnt)
+      const x = cx + Math.cos(a) * r
+      const y = cy + Math.sin(a) * r
+      bctx.beginPath()
+      bctx.arc(x, y, 3.3, 0, Math.PI * 2)
+      bctx.fillStyle = color
+      bctx.fill()
+      bctx.lineWidth = 1
+      bctx.strokeStyle = 'rgba(44,39,65,.6)'
+      bctx.stroke()
+    }
+  }
+  // noyau
+  bctx.beginPath()
+  bctx.arc(cx, cy, 15, 0, Math.PI * 2)
+  bctx.fillStyle = color
+  bctx.fill()
+  bctx.lineWidth = 2
+  bctx.strokeStyle = '#2c2741'
+  bctx.stroke()
+  bctx.fillStyle = '#2c2741'
+  bctx.font = '14px "VT323", monospace'
+  bctx.textAlign = 'center'
+  bctx.textBaseline = 'middle'
+  bctx.fillText(e.sym, cx, cy + 1)
+}
+function bohrLoop (now) { drawBohr(now); bohrRAF = requestAnimationFrame(bohrLoop) }
+function startBohr (e) {
+  bohrEl = e
+  if (bohrRAF) cancelAnimationFrame(bohrRAF)
+  if (reduced) drawBohr(0)
+  else bohrRAF = requestAnimationFrame(bohrLoop)
+}
+function stopBohr () {
+  if (bohrRAF) cancelAnimationFrame(bohrRAF)
+  bohrRAF = null
 }
 
 /* ------------------------------------------------------------
@@ -248,9 +294,10 @@ function makeTile (e) {
   inner.className = 'el-inner'
   randFloat(inner)
   const num = document.createElement('span'); num.className = 'num'; num.textContent = e.num
+  const mass = document.createElement('span'); mass.className = 'mass'; mass.textContent = Math.round(e.mass)
   const em = pixelEmoji(e.emoji, 20)
   const sym = document.createElement('span'); sym.className = 'sym'; sym.textContent = e.sym
-  inner.append(num, em, sym)
+  inner.append(num, mass, em, sym)
   b.appendChild(inner)
   b.addEventListener('mouseenter', sfxHover)
   b.addEventListener('click', () => { burstFromEl(b, color); openDetail(e.num) })
@@ -327,7 +374,7 @@ function applyFilters () {
 search.addEventListener('input', applyFilters)
 
 /* ------------------------------------------------------------
-   8. TOGGLES (lecture auto + sons rétro) + BOUTON HASARD
+   8. TOGGLES + BOUTON HASARD
    ------------------------------------------------------------ */
 const tRead = $('#t-read')
 const tSound = $('#t-sound')
@@ -358,8 +405,12 @@ const sheet = $('#sheet')
 const dBar = $('#d-bar')
 const dTile = $('#d-tile'), dEm = $('#d-em'), dSym = $('#d-sym')
 const dName = $('#d-name'), dMeta = $('#d-meta'), dCat = $('#d-cat'), dDesc = $('#d-desc')
+const fMass = $('#f-mass'), fMelt = $('#f-melt'), fBoil = $('#f-boil'), fDisc = $('#f-disc')
 const bListen = $('#b-listen')
 let currentNum = null
+
+const fmtTemp = t => (t == null ? 'inconnu' : String(t).replace('-', '−') + ' °C')
+const fmtMass = m => String(m).replace('.', ',') + ' u'
 
 function openDetail (num) {
   const e = byNum[num]
@@ -369,14 +420,19 @@ function openDetail (num) {
   dBar.textContent = e.sym + ' — ' + e.nm
   dTile.style.background = color
   dEm.innerHTML = ''
-  dEm.appendChild(pixelEmoji(e.emoji, 56))
+  dEm.appendChild(pixelEmoji(e.emoji, 52))
   dSym.textContent = e.sym
   dName.textContent = e.nm
   dMeta.textContent = 'Numéro ' + e.num + '  ·  Symbole ' + e.sym
   dCat.textContent = cats[e.cat][0]
   dCat.style.background = color
+  fMass.textContent = fmtMass(e.mass)
+  fMelt.textContent = fmtTemp(e.melt)
+  fBoil.textContent = fmtTemp(e.boil)
+  fDisc.textContent = e.disc
   dDesc.innerHTML = e.desc.split(' ').map(w => '<span class="read">' + w + '</span>').join(' ')
   overlay.classList.add('show')
+  startBohr(e)
   sfxOpen()
   if (!reduced) {
     if (innerWidth <= 640) {
@@ -391,7 +447,12 @@ function openDetail (num) {
   }
   if (autoReadOn) speak(e)
 }
-function closeDetail () { overlay.classList.remove('show'); stopSpeak(); sfxClose() }
+function closeDetail () {
+  overlay.classList.remove('show')
+  stopSpeak()
+  stopBohr()
+  sfxClose()
+}
 
 $('#d-close').addEventListener('click', closeDetail)
 overlay.addEventListener('click', ev => { if (ev.target === overlay) closeDetail() })
@@ -437,7 +498,7 @@ function speakBrowser (e) {
   if (!canSpeak) {
     bListen.textContent = '🔇 Audio indisponible'
     bListen.disabled = true
-    setTimeout(() => { bListen.textContent = '🔊 Écouter'; bListen.disabled = false }, 2000)
+    setTimeout(() => { bListen.textContent = '🔊  Écouter'; bListen.disabled = false }, 2000)
     return
   }
   words = Array.from(dDesc.querySelectorAll('.read'))
